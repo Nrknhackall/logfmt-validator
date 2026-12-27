@@ -26,6 +26,9 @@ class LogfmtAuditTests(unittest.TestCase):
         self.assertTrue(any("unterminated" in item for item in audit('msg="unfinished')))
         self.assertTrue(any("quote must begin" in item for item in audit('msg=hello"world')))
 
+    def test_unicode_line_separator_inside_quoted_value_is_not_a_record_break(self):
+        self.assertEqual(audit('msg="first\u2028second" level=info\n'), [])
+
     def test_cli_json_and_missing_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "app.log"

@@ -69,7 +69,10 @@ def audit_line(line: str, line_no: int) -> list[str]:
 
 def audit(text: str) -> list[str]:
     findings: list[str] = []
-    for line_no, line in enumerate(text.splitlines(), start=1):
+    # Log records are line-oriented on LF. str.splitlines() also splits on
+    # Unicode separators such as U+2028, which may legitimately occur inside
+    # a quoted field and must not create a new record.
+    for line_no, line in enumerate(text.split("\n"), start=1):
         findings.extend(audit_line(line, line_no))
     return findings
 
